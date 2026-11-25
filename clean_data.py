@@ -1,10 +1,4 @@
 """
-clean_data.py  -  THE ENGINE of our project.
-
-Car analogy: the CSV file is raw fuel. This file is the engine that turns it
-into clean power. Every other file (notebooks, charts, website) plugs into
-this engine, so everyone drives with exactly the same numbers.
-
 Run it on its own to test-drive it:   python clean_data.py
 """
 
