@@ -8,9 +8,9 @@ If anything goes wrong, copy the **whole** red error message and send it to DX5.
 | Person | Your file | Your job |
 |---|---|---|
 | **DX5** | `clean_data.py`, `app.py`, `charts.py`, `housing.ipynb` | Data, website, final merge |
-| **Question 1 person** | `task1.ipynb` | Run it, understand it, write the Question 1 answer |
-| **Question 2 person** | `task2.ipynb` | Run it, understand it, write the Question 2 answer |
-| **Presentation person** | Slides, `README.md` | Slides, speaker script, README, rehearsal |
+| **Harprabhjot** | `task1.ipynb` | Run it, understand it, write the Question 1 answer |
+| **Aman** | `task2.ipynb` | Run it, understand it, write the Question 2 answer |
+| **Evgeniia** | Slides, `README.md` | Slides, speaker script, README, rehearsal |
 
 **Golden rule: only edit your own file.** Never edit `clean_data.py` or anything in `data/`. If you think something there is wrong, tell DX5.
 
