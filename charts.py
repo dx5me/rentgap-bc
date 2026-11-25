@@ -8,6 +8,7 @@ so the charts always match.
 """
 
 import plotly.express as px
+import plotly.graph_objects as go
 
 LABELS = {
     "stress": "% of renters paying 30%+ of income",
@@ -18,25 +19,71 @@ LABELS = {
     "gap": "Gap score",
 }
 
+# One clearly different colour per region (colour-blind friendly palette)
+REGION_COLORS = {
+    "Fraser": "#0072B2",             # blue
+    "Interior": "#E69F00",           # orange
+    "Northern": "#009E73",           # green
+    "Vancouver Coastal": "#CC79A7",  # pink
+    "Vancouver Island": "#F0E442",   # yellow
+}
+REGION_ORDER = list(REGION_COLORS)
 
-def make_scatter(df, bc_help):
-    """Hotspot chart (Task 1): every reliable area, stress across, help up."""
+ZONE_RED = "#FF4B4B"
+
+
+def make_scatter(df, bc_help, selected=None):
+    """Hotspot chart (Task 1): every reliable area, stress across, help up.
+
+    selected = the name of the area picked on the website; it gets a red ring.
+    """
     reliable = df[~df["small_sample"]]
     fig = px.scatter(
         reliable, x="stress", y="help", color="pha", hover_name="chsa",
         hover_data={"rent": True, "income": True, "gap": True},
-        labels=LABELS,
+        labels=LABELS, color_discrete_map=REGION_COLORS,
+        category_orders={"pha": REGION_ORDER},
     )
-    # Dashed lines mark the "gap zone": over 50% stress AND below-median help
-    fig.add_vline(x=50, line_dash="dash", line_color="orangered")
-    fig.add_hline(y=bc_help, line_dash="dash", line_color="orangered")
+
+    # 1. Shade the gap zone: the bottom-right corner (over 50% stress, below-median help)
+    x_max = reliable["stress"].max() + 3
+    fig.add_shape(type="rect", x0=50, x1=x_max, y0=-2, y1=bc_help,
+                  fillcolor="rgba(255, 75, 75, 0.18)", line_width=0, layer="below")
+    fig.add_annotation(x=x_max, y=bc_help, text="<b>Gap zone</b>: high stress, low help",
+                       showarrow=False, xanchor="right", yanchor="bottom",
+                       font=dict(color=ZONE_RED))
+
+    # 2. Label the two dashed lines so nobody has to guess what they mean
+    fig.add_vline(x=50, line_dash="dash", line_color=ZONE_RED,
+                  annotation_text="50%: most renters stretched",
+                  annotation_position="top left", annotation_font_color=ZONE_RED)
+    fig.add_hline(y=bc_help, line_dash="dash", line_color=ZONE_RED,
+                  annotation_text=f"B.C. median help: {bc_help:.1f}%",
+                  annotation_position="top left", annotation_font_color=ZONE_RED)
+
+    # 3. Put a red ring around the area picked in the Area profile
+    if selected is not None:
+        row = reliable[reliable["chsa"] == selected]
+        if not row.empty:
+            fig.add_trace(go.Scatter(
+                x=row["stress"], y=row["help"], mode="markers+text",
+                text=[selected], textposition="middle right",
+                textfont=dict(color=ZONE_RED, size=14),
+                marker=dict(size=20, color="rgba(0,0,0,0)", line=dict(color=ZONE_RED, width=3)),
+                hoverinfo="skip", showlegend=False,
+            ))
+
+    fig.update_layout(legend_title_text="Health region")
     return fig
 
 
 def make_region_chart(df):
     """Region chart (Task 2): every area as a dot, one box per health region."""
     reliable = df[~df["small_sample"]]
-    fig = px.box(reliable, x="pha", y="help", points="all", hover_name="chsa", labels=LABELS)
+    fig = px.box(reliable, x="pha", y="help", points="all", hover_name="chsa",
+                 color="pha", color_discrete_map=REGION_COLORS,
+                 category_orders={"pha": REGION_ORDER}, labels=LABELS)
+    fig.update_layout(showlegend=False)
     return fig
 
 

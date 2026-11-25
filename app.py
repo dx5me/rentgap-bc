@@ -43,9 +43,7 @@ tab_dash, tab_reg, tab_help = st.tabs(["Dashboard", "Regions", "Find help"])
 # --- Dashboard tab: hotspot chart + area profile ------------------------------
 with tab_dash:
     left, right = st.columns([2, 1])
-    with left:
-        st.subheader("Hotspots: stress vs help")
-        st.plotly_chart(make_scatter(df, bc["help"]))
+    # Fill the RIGHT column first, so the chart knows which area was picked
     with right:
         st.subheader("Area profile")
         default = sorted(df["chsa"]).index("Sunshine Coast Rural")
@@ -60,6 +58,12 @@ with tab_dash:
                       f"{row['help'] - bc['help']:+.1f} pts vs B.C.")
             st.write(f"Median rent: ${row['rent']:,.0f}/month · Median income: ${row['income']:,.0f}")
             st.write(f"Gap score: {row['gap']:.0f} (positive = more need than help)")
+    with left:
+        st.subheader("Hotspots: stress vs help")
+        st.caption("Each dot is one area. The shaded bottom-right corner is the gap zone: "
+                   "most renters are stretched, but help is below the B.C. median. "
+                   "The red ring is the area picked on the right.")
+        st.plotly_chart(make_scatter(df, bc["help"], selected=name))
 
 # --- Regions tab ---------------------------------------------------------------
 with tab_reg:
