@@ -1,7 +1,6 @@
 """
-check_ready.py  -  THE INSPECTION BAY.
+check_ready.py  -  checks if a notebook is ready to merge.
 
-Car analogy: before a car leaves the factory, it goes through inspection.
 This script inspects one notebook and tells you if it's ready to merge.
 
 How to use (in the VS Code terminal, with (.venv) showing):

@@ -1,15 +1,12 @@
 """
-app.py  -  THE CAR'S BODY AND DASHBOARD: the website people actually see.
+app.py  -  the RentGap BC website (Streamlit dashboard).
 
 Run it:   streamlit run app.py      (it opens in your browser)
 
-How Streamlit thinks (important!): every time someone clicks or picks
-something, Streamlit re-runs this whole file from top to bottom. Like a
-car's screen refreshing: you never write "when clicked, do X". You write a
-normal script, and widgets just hand you the current choice.
-
-NOTE: not yet tested by Claude (Streamlit wasn't available in its workspace).
-Your first run IS the test. If it errors, paste the full error to Claude.
+How Streamlit works: every time someone clicks or picks something,
+Streamlit re-runs this whole file from top to bottom. You don't write
+"when clicked, do X". You write a normal script, and widgets just hand
+you the current choice.
 """
 
 import streamlit as st

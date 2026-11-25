@@ -1,5 +1,5 @@
 """
-Run it on its own to test-drive it:   python clean_data.py
+Run it on its own to check it works:   python clean_data.py
 """
 
 import pandas as pd   # borrow the pandas toolbox; "pd" is its nickname
@@ -11,7 +11,7 @@ SMALL_SAMPLE_LIMIT = 100   # areas with fewer renter households than this are un
 
 def load_clean_data(path=CSV_PATH):
     """Read the CSV and return one clean table (a DataFrame)."""
-    # 1. Pour the fuel in: read the CSV into a table. Rows = areas, columns = measurements.
+    # 1. Read the CSV into a table. Rows = areas, columns = measurements.
     df = pd.read_csv(path)
 
     # 2. Swap long, confusing column names for short ones: {"old name": "new name"}
@@ -24,10 +24,10 @@ def load_clean_data(path=CSV_PATH):
     })
 
     # 3. Flag tiny areas. This asks EVERY row "fewer than 100 renters?" at once
-    #    and stores True/False in a new column. Like a warning light per area.
+    #    and stores True/False in a new column.
     df["small_sample"] = df["renters"] < SMALL_SAMPLE_LIMIT
 
-    # 4. Safety checks (tripwires). If any is false, the program stops loudly
+    # 4. Safety checks. If any is false, the program stops loudly
     #    instead of quietly giving everyone wrong numbers.
     assert df.shape[0] == 215, "Expected 215 areas"
     assert df["pha"].nunique() == 5, "Expected 5 health regions"
@@ -60,8 +60,8 @@ def bc_medians(df):
     return df[["stress", "help", "rent", "income"]].median()
 
 
-# This part only runs when you run THIS file directly (a test drive),
-# not when another file imports the engine.
+# This part only runs when you run THIS file directly,
+# not when another file imports it.
 if __name__ == "__main__":
     df = load_clean_data()
     print("Table size (rows, columns):", df.shape)

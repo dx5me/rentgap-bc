@@ -9,13 +9,13 @@ Using 2016 Census data for B.C.'s 215 Community Health Service Areas, we:
 3. show it all in an interactive website built in Python
 
 ## How to run it
-Teammates: start with **[TEAM_QUICKSTART.md](TEAM_QUICKSTART.md)**. Full details: **[BUILD_GUIDE.md](BUILD_GUIDE.md)**.
+Teammates: start with **[TEAM_QUICKSTART.md](TEAM_QUICKSTART.md)**.
 
 ```
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt ipykernel
-python clean_data.py          # test-drive the data engine
+python clean_data.py          # load and check the data
 python test_clean_data.py     # check everything is still right
 streamlit run app.py          # open the website
 ```

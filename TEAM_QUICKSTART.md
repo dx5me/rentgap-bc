@@ -51,13 +51,13 @@ pip install -r requirements.txt ipykernel
 
 Then: **Cmd/Ctrl + Shift + P** → **Python: Select Interpreter** → pick the one with `.venv`.
 
-## Step 5: Check the data engine works
+## Step 5: Check the data loads correctly
 
 ```
 python test_clean_data.py
 ```
 
-✅ Seven green ticks and "All good, safe to drive!"
+✅ Seven green ticks and "All good!"
 
 ## Step 6: Open YOUR notebook and run it
 1. Open `task1.ipynb` or `task2.ipynb`, whichever is yours.
@@ -74,7 +74,7 @@ You CAN change chart colours and titles, and add cells.
 ## Step 7: Write your answer
 The last cell has a sentence with `___` blanks. Replace every `___` with your answer, using the numbers and charts above it.
 
-## Step 8: The inspection (are you ready to merge?)
+## Step 8: Check you're ready to merge
 
 ```
 python check_ready.py task1.ipynb

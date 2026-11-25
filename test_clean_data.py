@@ -1,13 +1,12 @@
 """
-test_clean_data.py  -  THE PRE-DRIVE SAFETY CHECK.
+test_clean_data.py  -  checks the cleaned data is still right.
 
-Car analogy: before a race, the pit crew checks tires, brakes and fuel.
-These tests check that the engine (clean_data.py) still gives the numbers
+These tests check that clean_data.py still gives the numbers
 we know are right. Run it after ANY change to clean_data.py:
 
     python test_clean_data.py
 
-All green ticks = safe to drive. A red cross = something broke; fix it first.
+All green ticks = all good. A red cross = something broke; fix it first.
 """
 
 from clean_data import load_clean_data, add_gap_score, bc_medians
@@ -62,4 +61,4 @@ if __name__ == "__main__":
         except AssertionError as e:
             failed += 1
             print("❌", t.__name__, "->", e)
-    print("\nAll good, safe to drive!" if failed == 0 else f"\n{failed} test(s) failed. Fix before moving on.")
+    print("\nAll good!" if failed == 0 else f"\n{failed} test(s) failed. Fix before moving on.")

@@ -1,10 +1,8 @@
 """
-charts.py  -  THE GAUGES on our dashboard.
+charts.py  -  shared interactive charts (Plotly).
 
-Car analogy: a car has gauges (speed, fuel, temperature) that read from the
-engine. These functions read from the clean table and draw interactive
-charts. The website (app.py) and the notebook both use the same gauges,
-so the charts always match.
+These functions read the clean table and draw the charts. The website
+(app.py) and the notebooks use the same functions, so the charts always match.
 """
 
 import plotly.express as px
