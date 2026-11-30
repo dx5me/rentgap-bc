@@ -16,6 +16,7 @@ SERIF = "'Fraunces', serif"
 
 CSS = f"""
 <style>
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap");
 /* Page: newsprint colour with a faint graph-paper (ledger) grid */
 .stApp {{
   background-color: {PAPER};
@@ -34,7 +35,10 @@ h1, h2, h3, h4 {{ letter-spacing: -0.015em; }}
 [data-testid="stMetric"]:hover, [class*="st-key-card"]:hover {{
   transform: translate(5px, 5px); box-shadow: 0 0 0 {INK};
 }}
-[data-testid="stMetricValue"] {{ font-family: {MONO}; font-weight: 600; }}
+[data-testid="stMetricValue"] {{ font-weight: 700; font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em; font-size: clamp(1.5rem, 2.2vw, 2.25rem); }}
+[data-testid="stMetricValue"] * {{ white-space: normal !important; overflow: visible !important;
+  text-overflow: clip !important; line-height: 1.1; }}
 [data-testid="stMetricLabel"] p {{ font-weight: 500; }}
 
 /* "What we found" boxes: yellow note with a red drop cap, like a newspaper lede */
@@ -54,16 +58,16 @@ h1, h2, h3, h4 {{ letter-spacing: -0.015em; }}
 [data-testid="stExpander"] details {{ background: #fff; border: 2px solid {INK}; }}
 
 /* Tabs: chunky labels, the open tab is black with yellow text */
-[data-baseweb="tab-list"] {{ gap: 8px; border-bottom: 3px solid {INK}; }}
-[data-baseweb="tab-highlight"], [data-baseweb="tab-border"] {{ display: none; }}
-button[data-baseweb="tab"] {{
-  border: 2px solid {INK}; border-bottom: none; background: #fff; padding: 6px 16px;
-  transition: background .12s;
+[data-testid="stTabs"] [role="tablist"] {{ gap: 8px; border-bottom: 3px solid {INK}; }}
+[data-testid="stTab"] {{
+  border: 2px solid {INK} !important; border-bottom: none !important; background: #fff !important;
+  padding: 0 18px !important; transition: background .12s;
 }}
-button[data-baseweb="tab"] p {{ font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }}
-button[data-baseweb="tab"]:hover {{ background: {YELLOW}; }}
-button[data-baseweb="tab"][aria-selected="true"] {{ background: {INK}; }}
-button[data-baseweb="tab"][aria-selected="true"] p {{ color: {YELLOW}; }}
+[data-testid="stTab"] p {{ font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: {INK}; }}
+[data-testid="stTab"]:hover {{ background: {YELLOW} !important; }}
+[data-testid="stTab"][aria-selected="true"] {{ background: {INK} !important; }}
+[data-testid="stTab"][aria-selected="true"] p {{ color: {YELLOW} !important; }}
+[data-testid="stTab"] .react-aria-SelectionIndicator {{ display: none !important; }}
 
 /* Buttons: yellow block that presses down */
 .stButton button, .stDownloadButton button {{

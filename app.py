@@ -125,7 +125,7 @@ with tab_hot:
                   f"{worst['help'] - bc['help']:+.1f} pts vs B.C.")
     with k3:
         st.metric("Does help follow stress?", "Barely",
-                  f"correlation {corr:.2f}", delta_color="off")
+                  f"correlation {corr:.2f}", delta_color="off", delta_arrow="off")
 
     with st.container(key="note-t1"):
         st.markdown("#### What we found")
@@ -198,11 +198,11 @@ with tab_reg:
     low = by_region.loc[by_region["help"].idxmin()]
     r1, r2, r3 = st.columns(3)
     with r1:
-        st.metric("Most help (median)", top["pha"], f"{top['help']:.1f}% helped", delta_color="off")
+        st.metric("Most help (median)", top["pha"], f"{top['help']:.1f}% helped", delta_color="off", delta_arrow="off")
     with r2:
-        st.metric("Least help (median)", low["pha"], f"{low['help']:.1f}% helped", delta_color="off")
+        st.metric("Least help (median)", low["pha"], f"{low['help']:.1f}% helped", delta_color="off", delta_arrow="off")
     with r3:
-        st.metric("Areas compared", int(by_region["areas"].sum()), "100+ renter households", delta_color="off")
+        st.metric("Areas compared", int(by_region["areas"].sum()), "100+ renter households", delta_color="off", delta_arrow="off")
 
     with st.container(key="box-regions"):
         st.plotly_chart(make_region_chart(df), theme=None)
