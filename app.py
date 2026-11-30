@@ -13,7 +13,7 @@ import json
 
 import streamlit as st
 from clean_data import load_clean_data, add_gap_score, bc_medians
-from charts import make_scatter, make_region_chart, make_help_bars
+from charts import make_scatter, make_region_chart, make_help_bars, make_region_counts
 
 st.set_page_config(page_title="RentGap BC", layout="wide")
 
@@ -53,7 +53,7 @@ def read_answer(path, heading="## Step 9"):
     return None
 
 
-tab_dash, tab_t1, tab_reg, tab_help = st.tabs(["Dashboard", "Task 1: Hotspots", "Task 2: Regions", "Find help"])
+tab_dash, tab_hot, tab_reg, tab_help = st.tabs(["Dashboard", "Hotspots", "Regions", "Find help"])
 
 # --- Dashboard tab: hotspot chart + area profile ------------------------------
 with tab_dash:
@@ -80,38 +80,119 @@ with tab_dash:
                    "The red ring is the area picked on the right.")
         st.plotly_chart(make_scatter(df, bc["help"], selected=name))
 
-# --- Task 1 tab: results from task1.ipynb ----------------------------------
-with tab_t1:
-    st.subheader("Task 1: Are subsidy rates appropriate where most renters are stretched?")
+# --- Hotspots tab (Task 1): results from task1.ipynb ---------------------------
+with tab_hot:
     high = df[df["stress"] > 50].sort_values("stress", ascending=False)
     below = high[high["help"] < bc["help"]]
+    reliable = df[~df["small_sample"]]
+    corr = reliable["stress"].corr(reliable["help"])
+    worst = high.loc[high["gap"].idxmax()]
+
+    st.header("Where renters are stretched, and where help falls short")
+    st.caption("\"Stretched\" = paying 30% or more of income on rent. \"Help\" = share of renters "
+               "in subsidized housing. We looked at the areas where over half of renters are stretched.")
+
+    k1, k2, k3 = st.columns(3)
+    with k1:
+        with st.container(border=True):
+            st.metric("High-stress areas getting below-median help", f"{len(below)} of {len(high)}")
+    with k2:
+        with st.container(border=True):
+            st.metric(f"Biggest gap: {worst['chsa']}", f"{worst['help']:.1f}% helped",
+                      f"{worst['help'] - bc['help']:+.1f} pts vs B.C.")
+    with k3:
+        with st.container(border=True):
+            st.metric("Does help follow stress?", "Barely",
+                      f"correlation {corr:.2f}", delta_color="off")
 
     with st.container(border=True):
-        st.markdown("**Our answer**")
+        st.markdown("#### 📝 What we found")
         answer = read_answer("task1.ipynb")
         st.write(answer if answer else "The written answer in task1.ipynb isn't finished yet.")
 
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Areas where over 50% of renters are stretched", len(high))
-    m2.metric("Of those, getting below-median help", len(below))
-    m3.metric("B.C. median help", f"{bc['help']:.1f}%")
+    left, right = st.columns([3, 2])
+    with left:
+        st.markdown("#### Help in each high-stress area")
+        st.caption("Red bars sit below the B.C. median (dashed line).")
+        st.plotly_chart(make_help_bars(high, bc["help"]))
+    with right:
+        st.markdown(f"#### The {len(below)} areas falling short")
+        for _, r in below.sort_values("gap", ascending=False).iterrows():
+            gap_txt = "not scored" if r["gap"] != r["gap"] else f"{r['gap']:.0f}"
+            with st.container(border=True):
+                st.markdown(f"**{r['chsa']}** · {r['pha']}")
+                st.markdown(f"{r['stress']:.1f}% stretched · {r['help']:.1f}% helped "
+                            f"(B.C. {bc['help']:.1f}%) · gap score {gap_txt}")
+        st.markdown("#### Which regions they're in")
+        st.plotly_chart(make_region_counts(high))
 
-    st.markdown("**Chart A: help in each high-stress area**")
-    st.plotly_chart(make_help_bars(high, bc["help"]))
-
-    st.markdown("**All 18 high-stress areas**")
+    st.markdown(f"#### All {len(high)} high-stress areas")
     table = high[["chsa", "pha", "stress", "help", "rent", "income", "gap"]].copy()
-    table["Below-median help"] = ["Yes" if v < bc["help"] else "No" for v in table["help"]]
-    table = table.rename(columns={
-        "chsa": "Area", "pha": "Health region", "stress": "% stretched",
-        "help": "% helped", "rent": "Median rent ($)", "income": "Median income ($)", "gap": "Gap score",
-    })
-    st.dataframe(table, hide_index=True)
+    table["below"] = table["help"] < bc["help"]
+    st.dataframe(
+        table, hide_index=True,
+        column_config={
+            "chsa": "Area", "pha": "Health region",
+            "stress": st.column_config.ProgressColumn("% stretched", min_value=0, max_value=100, format="%.1f%%"),
+            "help": st.column_config.ProgressColumn("% helped", min_value=0, max_value=100, format="%.1f%%"),
+            "rent": st.column_config.NumberColumn("Median rent", format="$%d"),
+            "income": st.column_config.NumberColumn("Median income", format="$%d"),
+            "gap": st.column_config.NumberColumn("Gap score", format="%.0f"),
+            "below": st.column_config.CheckboxColumn("Below-median help"),
+        },
+    )
+    st.download_button("Download this table (CSV)", table.to_csv(index=False),
+                       "high_stress_areas.csv", "text/csv")
 
-# --- Regions tab ---------------------------------------------------------------
+    with st.expander("How we worked this out"):
+        st.markdown(
+            f"- **High-stress area:** more than 50% of renters pay 30%+ of income on rent.\n"
+            f"- **Below-median help:** subsidized share under the B.C. median of {bc['help']:.1f}%.\n"
+            "- **Gap score:** need rank (stress + low income) minus help rank. Higher = more need than help.\n"
+            "- **Correlation** uses only areas with 100+ renter households.\n"
+            "- 2016 area-level figures: they show where to look first, not who individually qualifies."
+        )
+
+# --- Regions tab (Task 2): results from task2.ipynb -----------------------------
 with tab_reg:
-    st.info("Finding: [P3 writes the Task 2 answer here]")
+    reliable = df[~df["small_sample"]]
+    by_region = (reliable.groupby("pha")
+                 .agg(areas=("chsa", "count"), stress=("stress", "median"), help=("help", "median"))
+                 .reset_index())
+
+    st.header("Does help differ across B.C.'s health regions?")
+    st.caption("Each dot is one area. The box covers the middle half of areas in that region; "
+               "the line inside it is the region's median.")
+
+    with st.container(border=True):
+        st.markdown("#### 📝 What we found")
+        answer = read_answer("task2.ipynb", "## Step 6")
+        st.write(answer if answer else "The written answer in task2.ipynb isn't finished yet.")
+
+    top = by_region.loc[by_region["help"].idxmax()]
+    low = by_region.loc[by_region["help"].idxmin()]
+    r1, r2, r3 = st.columns(3)
+    with r1:
+        with st.container(border=True):
+            st.metric("Most help (median)", top["pha"], f"{top['help']:.1f}% helped", delta_color="off")
+    with r2:
+        with st.container(border=True):
+            st.metric("Least help (median)", low["pha"], f"{low['help']:.1f}% helped", delta_color="off")
+    with r3:
+        with st.container(border=True):
+            st.metric("Areas compared", int(by_region["areas"].sum()), "100+ renter households", delta_color="off")
+
     st.plotly_chart(make_region_chart(df))
+
+    st.markdown("#### Region summary")
+    st.dataframe(
+        by_region, hide_index=True,
+        column_config={
+            "pha": "Health region", "areas": "Areas",
+            "stress": st.column_config.ProgressColumn("Median % stretched", min_value=0, max_value=100, format="%.1f%%"),
+            "help": st.column_config.ProgressColumn("Median % helped", min_value=0, max_value=100, format="%.1f%%"),
+        },
+    )
 
 # --- Find help tab (simple version) --------------------------------------------
 with tab_help:
