@@ -85,5 +85,22 @@ def make_region_chart(df):
     return fig
 
 
+def make_help_bars(high, bc_help):
+    """Chart A (Task 1): subsidy rate in each high-stress area, against the B.C. median."""
+    data = high.sort_values("help").copy()
+    data["status"] = ["Below B.C. median" if v < bc_help else "At or above median" for v in data["help"]]
+    fig = px.bar(
+        data, x="help", y="chsa", orientation="h", color="status",
+        color_discrete_map={"Below B.C. median": ZONE_RED, "At or above median": "#0072B2"},
+        hover_data={"stress": True, "income": True, "rent": True, "status": False},
+        labels={**LABELS, "chsa": "", "status": ""},
+    )
+    fig.add_vline(x=bc_help, line_dash="dash", line_color=ZONE_RED,
+                  annotation_text=f"B.C. median help: {bc_help:.1f}%",
+                  annotation_position="top", annotation_font_color=ZONE_RED)
+    fig.update_layout(height=600, yaxis={"categoryorder": "total ascending"})
+    return fig
+
+
 # make_tiles(df) - the tile map - is a stretch goal. We build it with Claude
 # only after the notebook and the basic website both work.

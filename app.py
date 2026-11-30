@@ -9,9 +9,11 @@ Streamlit re-runs this whole file from top to bottom. You don't write
 you the current choice.
 """
 
+import json
+
 import streamlit as st
 from clean_data import load_clean_data, add_gap_score, bc_medians
-from charts import make_scatter, make_region_chart
+from charts import make_scatter, make_region_chart, make_help_bars
 
 st.set_page_config(page_title="RentGap BC", layout="wide")
 
@@ -35,7 +37,23 @@ c2.metric("Typical share of renters getting help", f"{bc['help']:.1f}%")
 c3.metric("Areas in the gap zone", int(in_zone))
 c4.metric("Areas with too little data", int(df["small_sample"].sum()))
 
-tab_dash, tab_reg, tab_help = st.tabs(["Dashboard", "Regions", "Find help"])
+
+
+def read_answer(path, heading="## Step 9"):
+    """Pull the written answer out of a notebook, so the website always shows the latest version."""
+    try:
+        notebook = json.load(open(path, encoding="utf-8"))
+    except FileNotFoundError:
+        return None
+    for cell in notebook["cells"]:
+        text = "".join(cell["source"])
+        if cell["cell_type"] == "markdown" and text.startswith(heading):
+            body = text.split("\n", 1)[1].strip() if "\n" in text else ""
+            return None if (not body or "___" in body) else body
+    return None
+
+
+tab_dash, tab_t1, tab_reg, tab_help = st.tabs(["Dashboard", "Task 1: Hotspots", "Task 2: Regions", "Find help"])
 
 # --- Dashboard tab: hotspot chart + area profile ------------------------------
 with tab_dash:
@@ -61,6 +79,34 @@ with tab_dash:
                    "most renters are stretched, but help is below the B.C. median. "
                    "The red ring is the area picked on the right.")
         st.plotly_chart(make_scatter(df, bc["help"], selected=name))
+
+# --- Task 1 tab: results from task1.ipynb ----------------------------------
+with tab_t1:
+    st.subheader("Task 1: Are subsidy rates appropriate where most renters are stretched?")
+    high = df[df["stress"] > 50].sort_values("stress", ascending=False)
+    below = high[high["help"] < bc["help"]]
+
+    with st.container(border=True):
+        st.markdown("**Our answer**")
+        answer = read_answer("task1.ipynb")
+        st.write(answer if answer else "The written answer in task1.ipynb isn't finished yet.")
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Areas where over 50% of renters are stretched", len(high))
+    m2.metric("Of those, getting below-median help", len(below))
+    m3.metric("B.C. median help", f"{bc['help']:.1f}%")
+
+    st.markdown("**Chart A: help in each high-stress area**")
+    st.plotly_chart(make_help_bars(high, bc["help"]))
+
+    st.markdown("**All 18 high-stress areas**")
+    table = high[["chsa", "pha", "stress", "help", "rent", "income", "gap"]].copy()
+    table["Below-median help"] = ["Yes" if v < bc["help"] else "No" for v in table["help"]]
+    table = table.rename(columns={
+        "chsa": "Area", "pha": "Health region", "stress": "% stretched",
+        "help": "% helped", "rent": "Median rent ($)", "income": "Median income ($)", "gap": "Gap score",
+    })
+    st.dataframe(table, hide_index=True)
 
 # --- Regions tab ---------------------------------------------------------------
 with tab_reg:
