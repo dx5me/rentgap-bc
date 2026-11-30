@@ -27,7 +27,27 @@ REGION_COLORS = {
 }
 REGION_ORDER = list(REGION_COLORS)
 
-ZONE_RED = "#FF4B4B"
+ZONE_RED = "#E3120B"   # editorial red (same red as the website theme)
+INK = "#111111"
+
+
+def _style(fig):
+    """Shared look: white chart, black axes, red guide lines that follow the pointer."""
+    fig.update_layout(
+        template="simple_white",
+        font=dict(family="Space Grotesk, sans-serif", color=INK, size=13),
+        paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
+        hoverlabel=dict(bgcolor=INK, bordercolor=INK,
+                        font=dict(color="#FFE14D", family="JetBrains Mono, monospace")),
+    )
+    axis = dict(showline=True, linecolor=INK, linewidth=2, ticks="outside", tickcolor=INK,
+                showgrid=True, gridcolor="#EFE6D2", zeroline=False,
+                showspikes=True, spikemode="across", spikecolor=ZONE_RED,
+                spikethickness=1, spikedash="solid", spikesnap="cursor")
+    fig.update_xaxes(**axis)
+    fig.update_yaxes(**axis)
+    fig.update_traces(marker_line_color=INK, marker_line_width=1.5, selector=dict(type="bar"))
+    return fig
 
 
 def make_scatter(df, bc_help, selected=None):
@@ -46,7 +66,7 @@ def make_scatter(df, bc_help, selected=None):
     # 1. Shade the gap zone: the bottom-right corner (over 50% stress, below-median help)
     x_max = reliable["stress"].max() + 3
     fig.add_shape(type="rect", x0=50, x1=x_max, y0=-2, y1=bc_help,
-                  fillcolor="rgba(255, 75, 75, 0.18)", line_width=0, layer="below")
+                  fillcolor="rgba(227, 18, 11, 0.10)", line_width=0, layer="below")
     fig.add_annotation(x=x_max, y=bc_help, text="<b>Gap zone</b>: high stress, low help",
                        showarrow=False, xanchor="right", yanchor="bottom",
                        font=dict(color=ZONE_RED))
@@ -72,7 +92,9 @@ def make_scatter(df, bc_help, selected=None):
             ))
 
     fig.update_layout(legend_title_text="Health region")
-    return fig
+    fig.update_traces(marker=dict(line=dict(color=INK, width=1)),
+                      selector=dict(type="scatter", mode="markers"))
+    return _style(fig)
 
 
 def make_region_chart(df):
@@ -82,7 +104,7 @@ def make_region_chart(df):
                  color="pha", color_discrete_map=REGION_COLORS,
                  category_orders={"pha": REGION_ORDER}, labels=LABELS)
     fig.update_layout(showlegend=False)
-    return fig
+    return _style(fig)
 
 
 def make_help_bars(high, bc_help):
@@ -91,7 +113,7 @@ def make_help_bars(high, bc_help):
     data["status"] = ["Below B.C. median" if v < bc_help else "At or above median" for v in data["help"]]
     fig = px.bar(
         data, x="help", y="chsa", orientation="h", color="status",
-        color_discrete_map={"Below B.C. median": ZONE_RED, "At or above median": "#0072B2"},
+        color_discrete_map={"Below B.C. median": ZONE_RED, "At or above median": "#9C9486"},
         hover_data={"stress": True, "income": True, "rent": True, "status": False},
         labels={**LABELS, "chsa": "", "status": ""},
     )
@@ -99,7 +121,7 @@ def make_help_bars(high, bc_help):
                   annotation_text=f"B.C. median help: {bc_help:.1f}%",
                   annotation_position="top", annotation_font_color=ZONE_RED)
     fig.update_layout(height=600, yaxis={"categoryorder": "total ascending"})
-    return fig
+    return _style(fig)
 
 
 # make_tiles(df) - the tile map - is a stretch goal. We build it with Claude
@@ -114,4 +136,4 @@ def make_region_counts(high):
                  color_discrete_map=REGION_COLORS, labels={"pha": "", "areas": "High-stress areas"})
     fig.update_layout(showlegend=False, height=260, margin=dict(l=0, r=0, t=10, b=0),
                       yaxis=dict(categoryorder="array", categoryarray=REGION_ORDER[::-1]))
-    return fig
+    return _style(fig)

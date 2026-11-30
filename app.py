@@ -14,8 +14,10 @@ import json
 import streamlit as st
 from clean_data import load_clean_data, add_gap_score, bc_medians
 from charts import make_scatter, make_region_chart, make_help_bars, make_region_counts
+from theme import apply_theme, masthead, ticker, kicker, gauge, footnote
 
-st.set_page_config(page_title="RentGap BC", layout="wide")
+st.set_page_config(page_title="RentGap BC", page_icon="🏠", layout="wide",
+                   initial_sidebar_state="collapsed")
 
 
 @st.cache_data   # remember the result, so the CSV isn't re-read on every click
@@ -26,8 +28,28 @@ def get_data():
 df = get_data()
 bc = bc_medians(df)
 
-st.title("RentGap BC")
-st.write("Is rent help in B.C. going where it's needed? 2016 Census, 215 areas.")
+# --- Look and feel (theme.py) --------------------------------------------------
+with st.sidebar:
+    st.markdown("### Settings")
+    cursor_on = st.toggle("Custom pointer", value=True,
+                          help="Turn off if the pointer feels laggy, e.g. on a projector.")
+    st.markdown("---")
+    st.markdown("**RentGap BC**  \nCOMP 115 Project 2 · Capilano University  \n"
+                "Data: 2016 Census, BC Community Health Service Areas (Appendix A).")
+apply_theme(cursor_on)
+
+masthead("Vol. 1 · COMP 115 · Project 2", "B.C. Rental Affordability Desk",
+         "Data: 2016 Census · 215 areas",
+         "Is rent help in B.C. going where it's needed? An investigation of rent burden "
+         "and subsidized housing across 215 community health areas.",
+         "By the RentGap BC team · Capilano University")
+
+hot = df[df["stress"] > 50].sort_values("help")
+ticker(f"HELP vs B.C. {bc['help']:.1f}%",
+       [(r["chsa"], f"{r['help']:.1f}%", f"{abs(r['help'] - bc['help']):.1f}", r["help"] < bc["help"])
+        for _, r in hot.iterrows()])
+
+kicker("The numbers")
 
 # --- Top row: four headline numbers -----------------------------------------
 in_zone = ((df["stress"] > 50) & (df["help"] < bc["help"])).sum()
@@ -57,9 +79,10 @@ tab_dash, tab_hot, tab_reg, tab_help = st.tabs(["Dashboard", "Hotspots", "Region
 
 # --- Dashboard tab: hotspot chart + area profile ------------------------------
 with tab_dash:
+    kicker("Market overview")
     left, right = st.columns([2, 1])
     # Fill the RIGHT column first, so the chart knows which area was picked
-    with right:
+    with right, st.container(key="box-profile"):
         st.subheader("Area profile")
         default = sorted(df["chsa"]).index("Sunshine Coast Rural")
         name = st.selectbox("Pick an area", sorted(df["chsa"]), index=default)
@@ -78,7 +101,8 @@ with tab_dash:
         st.caption("Each dot is one area. The shaded bottom-right corner is the gap zone: "
                    "most renters are stretched, but help is below the B.C. median. "
                    "The red ring is the area picked on the right.")
-        st.plotly_chart(make_scatter(df, bc["help"], selected=name))
+        with st.container(key="box-scatter"):
+            st.plotly_chart(make_scatter(df, bc["help"], selected=name), theme=None)
 
 # --- Hotspots tab (Task 1): results from task1.ipynb ---------------------------
 with tab_hot:
@@ -88,25 +112,23 @@ with tab_hot:
     corr = reliable["stress"].corr(reliable["help"])
     worst = high.loc[high["gap"].idxmax()]
 
+    kicker("Investigation")
     st.header("Where renters are stretched, and where help falls short")
     st.caption("\"Stretched\" = paying 30% or more of income on rent. \"Help\" = share of renters "
                "in subsidized housing. We looked at the areas where over half of renters are stretched.")
 
     k1, k2, k3 = st.columns(3)
     with k1:
-        with st.container(border=True):
-            st.metric("High-stress areas getting below-median help", f"{len(below)} of {len(high)}")
+        st.metric("High-stress areas getting below-median help", f"{len(below)} of {len(high)}")
     with k2:
-        with st.container(border=True):
-            st.metric(f"Biggest gap: {worst['chsa']}", f"{worst['help']:.1f}% helped",
-                      f"{worst['help'] - bc['help']:+.1f} pts vs B.C.")
+        st.metric(f"Biggest gap: {worst['chsa']}", f"{worst['help']:.1f}% helped",
+                  f"{worst['help'] - bc['help']:+.1f} pts vs B.C.")
     with k3:
-        with st.container(border=True):
-            st.metric("Does help follow stress?", "Barely",
-                      f"correlation {corr:.2f}", delta_color="off")
+        st.metric("Does help follow stress?", "Barely",
+                  f"correlation {corr:.2f}", delta_color="off")
 
-    with st.container(border=True):
-        st.markdown("#### 📝 What we found")
+    with st.container(key="note-t1"):
+        st.markdown("#### What we found")
         answer = read_answer("task1.ipynb")
         st.write(answer if answer else "The written answer in task1.ipynb isn't finished yet.")
 
@@ -114,17 +136,19 @@ with tab_hot:
     with left:
         st.markdown("#### Help in each high-stress area")
         st.caption("Red bars sit below the B.C. median (dashed line).")
-        st.plotly_chart(make_help_bars(high, bc["help"]))
+        with st.container(key="box-bars"):
+            st.plotly_chart(make_help_bars(high, bc["help"]), theme=None)
     with right:
         st.markdown(f"#### The {len(below)} areas falling short")
-        for _, r in below.sort_values("gap", ascending=False).iterrows():
+        for idx, r in below.sort_values("gap", ascending=False).iterrows():
             gap_txt = "not scored" if r["gap"] != r["gap"] else f"{r['gap']:.0f}"
-            with st.container(border=True):
+            with st.container(key=f"card-short-{idx}"):
                 st.markdown(f"**{r['chsa']}** · {r['pha']}")
                 st.markdown(f"{r['stress']:.1f}% stretched · {r['help']:.1f}% helped "
                             f"(B.C. {bc['help']:.1f}%) · gap score {gap_txt}")
         st.markdown("#### Which regions they're in")
-        st.plotly_chart(make_region_counts(high))
+        with st.container(key="box-counts"):
+            st.plotly_chart(make_region_counts(high), theme=None)
 
     st.markdown(f"#### All {len(high)} high-stress areas")
     table = high[["chsa", "pha", "stress", "help", "rent", "income", "gap"]].copy()
@@ -160,12 +184,13 @@ with tab_reg:
                  .agg(areas=("chsa", "count"), stress=("stress", "median"), help=("help", "median"))
                  .reset_index())
 
+    kicker("Regional breakdown")
     st.header("Does help differ across B.C.'s health regions?")
     st.caption("Each dot is one area. The box covers the middle half of areas in that region; "
                "the line inside it is the region's median.")
 
-    with st.container(border=True):
-        st.markdown("#### 📝 What we found")
+    with st.container(key="note-t2"):
+        st.markdown("#### What we found")
         answer = read_answer("task2.ipynb", "## Step 6")
         st.write(answer if answer else "The written answer in task2.ipynb isn't finished yet.")
 
@@ -173,16 +198,14 @@ with tab_reg:
     low = by_region.loc[by_region["help"].idxmin()]
     r1, r2, r3 = st.columns(3)
     with r1:
-        with st.container(border=True):
-            st.metric("Most help (median)", top["pha"], f"{top['help']:.1f}% helped", delta_color="off")
+        st.metric("Most help (median)", top["pha"], f"{top['help']:.1f}% helped", delta_color="off")
     with r2:
-        with st.container(border=True):
-            st.metric("Least help (median)", low["pha"], f"{low['help']:.1f}% helped", delta_color="off")
+        st.metric("Least help (median)", low["pha"], f"{low['help']:.1f}% helped", delta_color="off")
     with r3:
-        with st.container(border=True):
-            st.metric("Areas compared", int(by_region["areas"].sum()), "100+ renter households", delta_color="off")
+        st.metric("Areas compared", int(by_region["areas"].sum()), "100+ renter households", delta_color="off")
 
-    st.plotly_chart(make_region_chart(df))
+    with st.container(key="box-regions"):
+        st.plotly_chart(make_region_chart(df), theme=None)
 
     st.markdown("#### Region summary")
     st.dataframe(
@@ -194,16 +217,33 @@ with tab_reg:
         },
     )
 
-# --- Find help tab (simple version) --------------------------------------------
+# --- Find help tab: personal affordability check ------------------------------
 with tab_help:
-    st.subheader("Is your rent over the 30% line?")
-    rent = st.number_input("Monthly rent ($)", min_value=0, value=1100, step=50)
-    income = st.number_input("Monthly income ($)", min_value=1, value=2800, step=100)
+    kicker("Affordability check")
+    st.header("Is your rent over the 30% line?")
+    st.caption("Housing is called affordable when it costs less than 30% of income. "
+               "Put in your own numbers. Nothing is saved.")
+    a, b = st.columns(2)
+    rent = a.number_input("Monthly rent ($)", min_value=0, value=1100, step=50)
+    income = b.number_input("Monthly income before tax ($)", min_value=1, value=2800, step=100)
     share = rent / income * 100
-    st.metric("Share of income on rent", f"{share:.0f}%")
-    if share >= 30:
-        st.write("That's over the 30% line. BC Housing runs rent help programs "
-                 "(RAP for families, SAFER for renters 60+). Check bchousing.org for current rules.")
+    affordable = income * 0.30
+    gauge(share)
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Share of income on rent", f"{share:.0f}%",
+              f"{share - 30:+.0f} pts vs 30% line", delta_color="inverse")
+    m2.metric("Rent at the 30% line", f"${affordable:,.0f}")
+    diff = rent - affordable
+    m3.metric("Over (+) / under (−) the line", f"{'+' if diff >= 0 else '−'}${abs(diff):,.0f}/mo")
+    with st.container(key="note-help"):
+        if share >= 30:
+            st.write("That's over the 30% line. BC Housing runs rent help programs "
+                     "(RAP for working families, SAFER for renters 60+). "
+                     "Check bchousing.org for current rules.")
+        else:
+            st.write("You're under the 30% line. If that changes, BC Housing runs rent help programs "
+                     "(RAP for working families, SAFER for renters 60+). Check bchousing.org.")
 
-st.caption("Data: 2016 Census of Population, BC Community Health Service Areas. "
-           "Income is for all residents, not just renters. Areas under 100 renter households are not scored.")
+footnote("Notes on the data: 2016 Census of Population, BC Community Health Service Areas. "
+         "Income is for all residents, not just renters. Areas under 100 renter households "
+         "are not scored. COMP 115 Project 2, Capilano University.")
