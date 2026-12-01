@@ -34,7 +34,6 @@ INK = "#111111"
 def _style(fig):
     """Shared look: white chart, black axes, red guide lines that follow the pointer."""
     fig.update_layout(
-        template="simple_white",
         font=dict(family="Space Grotesk, sans-serif", color=INK, size=13),
         paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF",
         hoverlabel=dict(bgcolor=INK, bordercolor=INK,
@@ -43,7 +42,8 @@ def _style(fig):
     axis = dict(showline=True, linecolor=INK, linewidth=2, ticks="outside", tickcolor=INK,
                 showgrid=True, gridcolor="#EFE6D2", zeroline=False,
                 showspikes=True, spikemode="across", spikecolor=ZONE_RED,
-                spikethickness=1, spikedash="solid", spikesnap="cursor")
+                spikethickness=1, spikedash="solid", spikesnap="cursor",
+                automargin=True)   # make room for long area names
     fig.update_xaxes(**axis)
     fig.update_yaxes(**axis)
     fig.update_traces(marker_line_color=INK, marker_line_width=1.5, selector=dict(type="bar"))
@@ -67,15 +67,15 @@ def make_scatter(df, bc_help, selected=None):
     x_max = reliable["stress"].max() + 3
     fig.add_shape(type="rect", x0=50, x1=x_max, y0=-2, y1=bc_help,
                   fillcolor="rgba(227, 18, 11, 0.10)", line_width=0, layer="below")
-    fig.add_annotation(x=x_max, y=bc_help, text="<b>Gap zone</b>: high stress, low help",
+    fig.add_annotation(x=x_max, y=-1.5, text="<b>Gap zone</b>: high stress, low help",
                        showarrow=False, xanchor="right", yanchor="bottom",
                        font=dict(color=ZONE_RED))
 
     # 2. Label the two dashed lines so nobody has to guess what they mean
-    fig.add_vline(x=50, line_dash="dash", line_color=ZONE_RED,
+    fig.add_vline(x=50, line_dash="dash", line_color=ZONE_RED, line_width=2,
                   annotation_text="50%: most renters stretched",
                   annotation_position="top left", annotation_font_color=ZONE_RED)
-    fig.add_hline(y=bc_help, line_dash="dash", line_color=ZONE_RED,
+    fig.add_hline(y=bc_help, line_dash="dash", line_color=ZONE_RED, line_width=2,
                   annotation_text=f"B.C. median help: {bc_help:.1f}%",
                   annotation_position="top left", annotation_font_color=ZONE_RED)
 
@@ -91,7 +91,8 @@ def make_scatter(df, bc_help, selected=None):
                 hoverinfo="skip", showlegend=False,
             ))
 
-    fig.update_layout(legend_title_text="Health region")
+    fig.update_layout(legend_title_text="Health region",
+                      xaxis_range=[reliable["stress"].min() - 3, x_max + 12])  # room for the ring's label
     fig.update_traces(marker=dict(line=dict(color=INK, width=1)),
                       selector=dict(type="scatter", mode="markers"))
     return _style(fig)
@@ -117,7 +118,7 @@ def make_help_bars(high, bc_help):
         hover_data={"stress": True, "income": True, "rent": True, "status": False},
         labels={**LABELS, "chsa": "", "status": ""},
     )
-    fig.add_vline(x=bc_help, line_dash="dash", line_color=ZONE_RED,
+    fig.add_vline(x=bc_help, line_dash="dash", line_color=ZONE_RED, line_width=2,
                   annotation_text=f"B.C. median help: {bc_help:.1f}%",
                   annotation_position="top", annotation_font_color=ZONE_RED)
     fig.update_layout(height=600, yaxis={"categoryorder": "total ascending"})

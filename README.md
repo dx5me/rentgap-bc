@@ -1,7 +1,7 @@
 # RentGap BC
 
 **Is rent help in B.C. going where it's needed?**
-COMP 115 · Project 2 · Capilano University · Team: DX5, [names]
+COMP 115 · Project 2 · Capilano University · Team: Deepak Singh (DX5), Harprabhjot Kaur, [add the other two names]
 
 Using 2016 Census data for B.C.'s 215 Community Health Service Areas, we:
 1. find the areas where more than half of renters spend 30%+ of income on shelter, and check whether their subsidy rates make sense (Task 1)
@@ -30,12 +30,16 @@ streamlit run app.py          # open the website
 | `task2.ipynb` | Task 2 analysis, charts and statistical test |
 | `charts.py` | Shared interactive charts |
 | `app.py` | The Streamlit website |
+| `theme.py` | The website's look: layout styling, ticker, custom pointer |
+| `.streamlit/config.toml` | Website colours and fonts |
 | `housing.ipynb` | The final merged notebook (what we submit) |
 | `check_ready.py` | Inspects a notebook and says if it's ready to merge |
 | `TEAM_QUICKSTART.md` | Step-by-step start guide for teammates |
 
 ## Findings
-[To be written after the analysis: Task 1 answer, Task 2 answer, recommendation]
+- **Task 1:** 18 areas have more than half of renters paying 30%+ of income on shelter. As a group they get slightly above-median help (11.95% vs the B.C. median of 11.0%), but 5 get below-median help. Sunshine Coast Rural (4.6%) and Gabriola Island (9.7%) stand out: high stress, below-median income, low help. Help barely follows stress (correlation 0.17 across reliable areas).
+- **Task 2:** subsidy rates don't differ significantly across the five health regions (Kruskal–Wallis p = 0.30; the result holds with all 215 areas). Every region subsidizes about 12–14% of its renters, but Vancouver Island and Interior have the fewest subsidized households per 100 stretched households (about 26, against 34 in Northern).
+- **Recommendation:** target help by area, not by region. Start with Sunshine Coast Rural and Gabriola Island, then look at Vancouver Island and Interior.
 
 ## Limitations
 - The data is from 2016; rents have risen a lot since.
