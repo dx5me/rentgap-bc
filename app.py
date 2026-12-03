@@ -35,6 +35,7 @@ with st.sidebar:
                           help="Turn off if the pointer feels laggy, e.g. on a projector.")
     st.markdown("---")
     st.markdown("**RentGap BC**  \nCOMP 115 Project 2 · Capilano University  \n"
+                "Team: Deepak Singh, Aman, Harprabhjot Kaur, Evgeniia  \n"
                 "Data: 2016 Census, BC Community Health Service Areas (Appendix A).")
 apply_theme(cursor_on)
 
@@ -42,7 +43,7 @@ masthead("Vol. 1 · COMP 115 · Project 2", "B.C. Rental Affordability Desk",
          "Data: 2016 Census · 215 areas",
          "Is rent help in B.C. going where it's needed? An investigation of rent burden "
          "and subsidized housing across 215 community health areas.",
-         "By the RentGap BC team · Capilano University")
+         "By Deepak Singh, Aman, Harprabhjot Kaur and Evgeniia · Capilano University")
 
 hot = df[df["stress"] > 50].sort_values("help")
 ticker(f"HELP vs B.C. {bc['help']:.1f}%",

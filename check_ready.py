@@ -3,7 +3,7 @@ check_ready.py  -  checks if a notebook is ready to merge.
 
 This script inspects one notebook and tells you if it's ready to merge.
 
-How to use (in the VS Code terminal, with (.venv) showing):
+Usage:
     python check_ready.py task1.ipynb
     python check_ready.py task2.ipynb
 
@@ -14,7 +14,7 @@ exactly like "Restart + Run All". Then it checks:
   3. The charts were saved in the outputs/ folder
   4. The written answer is filled in (no ___ blanks left)
 
-Green "READY TO MERGE" = text DX5. Anything red = fix that first.
+Exit code 0 = ready to merge; 1 = at least one check failed.
 """
 
 import json
@@ -92,7 +92,7 @@ def inspect(path):
     elif name != "housing.ipynb":
         print("✅ Written answer filled in")
 
-    print("\n🟢 READY TO MERGE. Commit, push, and text DX5." if ok else "\n🔴 NOT READY YET. Fix the ❌ lines above.")
+    print("\n🟢 READY TO MERGE." if ok else "\n🔴 NOT READY YET. Fix the ❌ lines above.")
     return ok
 
 

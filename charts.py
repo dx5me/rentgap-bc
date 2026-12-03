@@ -125,10 +125,6 @@ def make_help_bars(high, bc_help):
     return _style(fig)
 
 
-# make_tiles(df) - the tile map - is a stretch goal. We build it with Claude
-# only after the notebook and the basic website both work.
-
-
 def make_region_counts(high):
     """How many high-stress areas sit in each health region."""
     counts = high["pha"].value_counts().reindex(REGION_ORDER, fill_value=0).reset_index()
